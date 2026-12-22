@@ -1,0 +1,58 @@
+{
+  "animateLoading": true,
+  "borderRadius": "{{appsmith.theme.borderRadius.appBorderRadius}}",
+  "bottomRow": 74,
+  "boxShadow": "none",
+  "buttonColor": "{{appsmith.theme.colors.primaryColor}}",
+  "buttonVariant": "TERTIARY",
+  "dynamicBindingPathList": [
+    {
+      "key": "buttonColor"
+    },
+    {
+      "key": "borderRadius"
+    },
+    {
+      "key": "isDisabled"
+    }
+  ],
+  "dynamicPropertyPathList": [
+    {
+      "key": "onClick"
+    },
+    {
+      "key": "isDisabled"
+    }
+  ],
+  "dynamicTriggerPathList": [
+    {
+      "key": "onClick"
+    }
+  ],
+  "iconName": "small-tick",
+  "isDisabled": "{{ !StartChatWithKI.text || StartChatWithKI.text.trim() === \"\" }}",
+  "isLoading": false,
+  "isVisible": true,
+  "key": "tqihdfm6qs",
+  "leftColumn": 61,
+  "minWidth": 50,
+  "mobileBottomRow": 67,
+  "mobileLeftColumn": 59,
+  "mobileRightColumn": 63,
+  "mobileTopRow": 63,
+  "needsErrorInfo": false,
+  "onClick": "{{EvaluationSource.startGeminiChat(StartChatWithKI.text);}}",
+  "originalBottomRow": 74,
+  "originalTopRow": 70,
+  "parentColumnSpace": 11.04296875,
+  "parentId": "91t4djw9fj",
+  "parentRowSpace": 10,
+  "renderMode": "CANVAS",
+  "responsiveBehavior": "hug",
+  "rightColumn": 63,
+  "topRow": 70,
+  "type": "ICON_BUTTON_WIDGET",
+  "version": 1,
+  "widgetId": "6mf7izhhf3",
+  "widgetName": "ChatButton"
+}

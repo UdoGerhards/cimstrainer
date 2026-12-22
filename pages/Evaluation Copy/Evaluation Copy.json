@@ -1,0 +1,32 @@
+{
+  "gitSyncId": "6af1de5668c767944b6f6dfb_44240156-b0a7-4c30-8498-1bc75d16d958",
+  "unpublishedPage": {
+    "isHidden": true,
+    "layouts": [
+      {
+        "dsl": {
+          "backgroundColor": "none",
+          "bottomRow": 2690.0,
+          "canExtend": true,
+          "containerStyle": "none",
+          "detachFromLayout": true,
+          "dynamicBindingPathList": [],
+          "leftColumn": 0.0,
+          "minHeight": 1180.0,
+          "parentColumnSpace": 1.0,
+          "parentRowSpace": 1.0,
+          "rightColumn": 1224.0,
+          "snapColumns": 64.0,
+          "snapRows": 116.0,
+          "topRow": 0.0,
+          "type": "CANVAS_WIDGET",
+          "version": 95.0,
+          "widgetId": "0",
+          "widgetName": "MainContainer"
+        }
+      }
+    ],
+    "name": "Evaluation Copy",
+    "slug": "evaluation-copy"
+  }
+}

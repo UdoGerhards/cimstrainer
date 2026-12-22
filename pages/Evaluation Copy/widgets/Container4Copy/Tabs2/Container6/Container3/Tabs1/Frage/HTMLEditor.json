@@ -1,0 +1,84 @@
+{
+  "backgroundColor": "#FFFFFF",
+  "borderColor": "#E0DEDE",
+  "borderRadius": "0px",
+  "borderWidth": "1",
+  "bottomRow": 70,
+  "boxShadow": "none",
+  "defaultModel": "{{\n  {\n    html: \"\",\n    geminiExplanation: appsmith.store.geminiExplanation || \"\"\n  }\n}}",
+  "dynamicBindingPathList": [
+    {
+      "key": "theme"
+    },
+    {
+      "key": "defaultModel"
+    }
+  ],
+  "dynamicHeight": "FIXED",
+  "dynamicPropertyPathList": [
+    {
+      "key": "onSaveClick"
+    },
+    {
+      "key": "onDeleteClick"
+    },
+    {
+      "key": "onReloadClick"
+    }
+  ],
+  "dynamicTriggerPathList": [
+    {
+      "key": "onSaveClick"
+    },
+    {
+      "key": "onDeleteClick"
+    },
+    {
+      "key": "onReloadClick"
+    }
+  ],
+  "events": [
+    "onSaveClick",
+    "onDeleteClick",
+    "onReloadClick"
+  ],
+  "isCanvas": false,
+  "isLoading": false,
+  "isSearchWildcard": true,
+  "isVisible": true,
+  "key": "9sn5q0h3f4",
+  "leftColumn": 1,
+  "maxDynamicHeight": 9000,
+  "minDynamicHeight": 4,
+  "mobileBottomRow": 79,
+  "mobileLeftColumn": 0,
+  "mobileRightColumn": 23,
+  "mobileTopRow": 49,
+  "needsErrorInfo": false,
+  "onDeleteClick": "{{ EvaluationSource.delete() }}",
+  "onReloadClick": "{{EvaluationSource.getGeminiExplanation()}}",
+  "onSaveClick": "{{ EvaluationSource.save() }}",
+  "originalBottomRow": 70,
+  "originalTopRow": 40,
+  "parentColumnSpace": 30.849853515625,
+  "parentId": "91t4djw9fj",
+  "parentRowSpace": 10,
+  "renderMode": "CANVAS",
+  "rightColumn": 63,
+  "srcDoc": {
+    "css": "@charset \"UTF-8\";\nhtml,\nbody {\n  width: 100%;\n  height: 100%;\n  margin: 0;\n  padding: 0;\n  overflow: hidden;\n}\n\n/* Gesamter Editor */\n#html-editor-container {\n  width: 100%;\n  height: 100%;\n  display: flex;\n  flex-direction: column;\n  overflow: hidden;\n  background: #ffffff;\n  box-sizing: border-box;\n  transition: height 0.2s ease;\n}\n\n/* Vergrößerte Ansicht */\n#html-editor-container.expanded {\n  height: 80vh;\n  min-height: 500px;\n  position: relative;\n  z-index: 100;\n}\n\n/* Buttonleiste */\n.editor-toolbar {\n  position: relative;\n  flex: 0 0 42px;\n  height: 42px;\n  display: flex;\n  align-items: center;\n  gap: 5px;\n  padding: 0 8px;\n  background: #f5f5f5;\n  border-bottom: 1px solid #dddddd;\n  box-sizing: border-box;\n  z-index: 10;\n}\n\n/* Toolbar-Buttons */\n.toolbar-btn {\n  width: 30px;\n  height: 30px;\n  border: 1px solid #cccccc;\n  border-radius: 4px;\n  background: #eeeeee;\n  color: #333333;\n  cursor: pointer;\n  font-size: 16px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  flex-shrink: 0;\n}\n\n.toolbar-btn:hover {\n  background: #dddddd;\n}\n\n.toolbar-btn:active {\n  background: #cccccc;\n}\n\n/* Editorbereich */\n#editor-wrapper {\n  flex: 1 1 auto;\n  min-height: 0;\n  width: 100%;\n  overflow: hidden;\n  position: relative;\n}\n\n/* Normale Textansicht */\n#html-preview {\n  width: 100%;\n  height: 100%;\n  box-sizing: border-box;\n  overflow-y: auto;\n  overflow-x: hidden;\n  padding: 12px;\n  background: #ffffff;\n  color: #333333;\n  font-family: Arial, sans-serif;\n  font-size: 13px;\n  line-height: 1.5;\n  outline: none;\n}\n\n/* HTML-Quellcodeansicht */\n#html-source {\n  display: none;\n  width: 100%;\n  height: 100%;\n  box-sizing: border-box;\n  padding: 12px;\n  border: none;\n  resize: none;\n  outline: none;\n  overflow: auto;\n  background: #ffffff;\n  color: #333333;\n  font-family: Consolas, monospace;\n  font-size: 13px;\n  line-height: 1.5;\n  white-space: pre;\n  tab-size: 2;\n}",
+    "html": "<div id=\"html-editor-container\">\n\n  <div class=\"editor-toolbar\">\n    <button id=\"btn-edit\" class=\"toolbar-btn\" title=\"Bearbeiten\">✎</button>\n    <button id=\"btn-reload\" class=\"toolbar-btn\" title=\"Neu laden\">↻</button>\n    <button id=\"btn-save\" class=\"toolbar-btn\" title=\"Speichern\">✓</button>\n    <button id=\"btn-delete\" class=\"toolbar-btn\" title=\"Löschen\">✕</button>\n    <button id=\"btn-expand\" class=\"toolbar-btn\" title=\"Editor vergrößern\">⛶</button>\n    <button id=\"btn-collapse\" class=\"toolbar-btn\" title=\"Editor verkleinern\" style=\"display:none;\">⛶</button>\n  </div>\n\n  <div id=\"editor-wrapper\">\n    <div id=\"html-preview\" contenteditable=\"true\"></div>\n    <textarea id=\"html-source\" style=\"display:none;\" spellcheck=\"false\"></textarea>\n  </div>\n\n</div>",
+    "js": "let currentHTML = \"\";\nlet sourceVisible = false;\nfunction getCurrentHTML() {\n  if (sourceVisible) {\n    return document.getElementById(\"html-source\").value;\n  }\n  return document.getElementById(\"html-preview\").innerHTML;\n}\nfunction renderHTML(html) {\n  currentHTML = html || \"\";\n  document.getElementById(\"html-preview\").innerHTML = currentHTML;\n  document.getElementById(\"html-source\").value = currentHTML;\n}\nfunction toggleSource() {\n  const preview = document.getElementById(\"html-preview\");\n  const editor = document.getElementById(\"html-source\");\n  const button = document.getElementById(\"btn-edit\");\n  if (!sourceVisible) {\n    currentHTML = preview.innerHTML;\n    editor.value = currentHTML;\n    preview.style.display = \"none\";\n    editor.style.display = \"block\";\n    button.textContent = \"✎\";\n    button.title = \"Text bearbeiten\";\n    sourceVisible = true;\n    editor.focus();\n  } else {\n    currentHTML = editor.value;\n    preview.innerHTML = currentHTML;\n    editor.style.display = \"none\";\n    preview.style.display = \"block\";\n    button.textContent = \"</>\";\n    button.title = \"HTML bearbeiten\";\n    sourceVisible = false;\n    preview.focus();\n  }\n}\nfunction initializeEditor() {\n  renderHTML(appsmith.model.geminiExplanation || \"\");\n  document.getElementById(\"btn-edit\").addEventListener(\"click\", function () {\n    toggleSource();\n  });\n  document.getElementById(\"btn-reload\").addEventListener(\"click\", function () {\n    appsmith.triggerEvent(\"onReloadClick\", {\n      geminiExplanation: getCurrentHTML()\n    });\n  });\n  document.getElementById(\"btn-save\").addEventListener(\"click\", function () {\n    currentHTML = getCurrentHTML();\n    appsmith.triggerEvent(\"onSaveClick\", {\n      geminiExplanation: currentHTML\n    });\n  });\n  document.getElementById(\"btn-delete\").addEventListener(\"click\", function () {\n    appsmith.triggerEvent(\"onDeleteClick\", {\n      geminiExplanation: getCurrentHTML()\n    });\n  });\n  appsmith.onModelChange(function (newModel) {\n    if (newModel.geminiExplanation !== undefined && newModel.geminiExplanation !== currentHTML) {\n      renderHTML(newModel.geminiExplanation);\n    }\n  });\n}\nappsmith.onReady(function () {\n  initializeEditor();\n});\nconst expandButton = document.getElementById(\"btn-expand\");\nconst collapseButton = document.getElementById(\"btn-collapse\");\nconst editorContainer = document.getElementById(\"html-editor-container\");\nexpandButton.addEventListener(\"click\", function () {\n  editorContainer.classList.add(\"expanded\");\n  expandButton.style.display = \"none\";\n  collapseButton.style.display = \"inline-block\";\n});\ncollapseButton.addEventListener(\"click\", function () {\n  editorContainer.classList.remove(\"expanded\");\n  expandButton.style.display = \"inline-block\";\n  collapseButton.style.display = \"none\";\n});"
+  },
+  "theme": "{{appsmith.theme}}",
+  "topRow": 40,
+  "type": "CUSTOM_WIDGET",
+  "uncompiledSrcDoc": {
+    "css": "html,\nbody {\n  width: 100%;\n  height: 100%;\n  margin: 0;\n  padding: 0;\n  overflow: hidden;\n}\n\n/* Gesamter Editor */\n#html-editor-container {\n  width: 100%;\n  height: 100%;\n  display: flex;\n  flex-direction: column;\n  overflow: hidden;\n  background: #ffffff;\n  box-sizing: border-box;\n  transition: height 0.2s ease;\n}\n\n/* Vergrößerte Ansicht */\n#html-editor-container.expanded {\n  height: 80vh;\n  min-height: 500px;\n  position: relative;\n  z-index: 100;\n}\n\n/* Buttonleiste */\n.editor-toolbar {\n  position: relative;\n  flex: 0 0 42px;\n  height: 42px;\n  display: flex;\n  align-items: center;\n  gap: 5px;\n  padding: 0 8px;\n  background: #f5f5f5;\n  border-bottom: 1px solid #dddddd;\n  box-sizing: border-box;\n  z-index: 10;\n}\n\n/* Toolbar-Buttons */\n.toolbar-btn {\n  width: 30px;\n  height: 30px;\n  border: 1px solid #cccccc;\n  border-radius: 4px;\n  background: #eeeeee;\n  color: #333333;\n  cursor: pointer;\n  font-size: 16px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  flex-shrink: 0;\n}\n\n.toolbar-btn:hover {\n  background: #dddddd;\n}\n\n.toolbar-btn:active {\n  background: #cccccc;\n}\n\n/* Editorbereich */\n#editor-wrapper {\n  flex: 1 1 auto;\n  min-height: 0;\n  width: 100%;\n  overflow: hidden;\n  position: relative;\n}\n\n/* Normale Textansicht */\n#html-preview {\n  width: 100%;\n  height: 100%;\n  box-sizing: border-box;\n  overflow-y: auto;\n  overflow-x: hidden;\n  padding: 12px;\n  background: #ffffff;\n  color: #333333;\n  font-family: Arial, sans-serif;\n  font-size: 13px;\n  line-height: 1.5;\n  outline: none;\n}\n\n/* HTML-Quellcodeansicht */\n#html-source {\n  display: none;\n  width: 100%;\n  height: 100%;\n  box-sizing: border-box;\n  padding: 12px;\n  border: none;\n  resize: none;\n  outline: none;\n  overflow: auto;\n  background: #ffffff;\n  color: #333333;\n  font-family: Consolas, monospace;\n  font-size: 13px;\n  line-height: 1.5;\n  white-space: pre;\n  tab-size: 2;\n}",
+    "html": "<div id=\"html-editor-container\">\n\n  <div class=\"editor-toolbar\">\n    <button id=\"btn-edit\" class=\"toolbar-btn\" title=\"Bearbeiten\">✎</button>\n    <button id=\"btn-reload\" class=\"toolbar-btn\" title=\"Neu laden\">↻</button>\n    <button id=\"btn-save\" class=\"toolbar-btn\" title=\"Speichern\">✓</button>\n    <button id=\"btn-delete\" class=\"toolbar-btn\" title=\"Löschen\">✕</button>\n    <button id=\"btn-expand\" class=\"toolbar-btn\" title=\"Editor vergrößern\">⛶</button>\n    <button id=\"btn-collapse\" class=\"toolbar-btn\" title=\"Editor verkleinern\" style=\"display:none;\">⛶</button>\n  </div>\n\n  <div id=\"editor-wrapper\">\n    <div id=\"html-preview\" contenteditable=\"true\"></div>\n    <textarea id=\"html-source\" style=\"display:none;\" spellcheck=\"false\"></textarea>\n  </div>\n\n</div>",
+    "js": "let currentHTML = \"\";\nlet sourceVisible = false;\n\nfunction getCurrentHTML() {\n  if (sourceVisible) {\n    return document.getElementById(\"html-source\").value;\n  }\n\n  return document.getElementById(\"html-preview\").innerHTML;\n}\n\nfunction renderHTML(html) {\n  currentHTML = html || \"\";\n\n  document.getElementById(\"html-preview\").innerHTML = currentHTML;\n  document.getElementById(\"html-source\").value = currentHTML;\n}\n\nfunction toggleSource() {\n  const preview = document.getElementById(\"html-preview\");\n  const editor = document.getElementById(\"html-source\");\n  const button = document.getElementById(\"btn-edit\");\n\n  if (!sourceVisible) {\n    currentHTML = preview.innerHTML;\n    editor.value = currentHTML;\n\n    preview.style.display = \"none\";\n    editor.style.display = \"block\";\n\n    button.textContent = \"✎\";\n    button.title = \"Text bearbeiten\";\n\n    sourceVisible = true;\n    editor.focus();\n\n  } else {\n    currentHTML = editor.value;\n\n    preview.innerHTML = currentHTML;\n\n    editor.style.display = \"none\";\n    preview.style.display = \"block\";\n\n    button.textContent = \"</>\";\n    button.title = \"HTML bearbeiten\";\n\n    sourceVisible = false;\n    preview.focus();\n  }\n}\n\nfunction initializeEditor() {\n\n  renderHTML(appsmith.model.geminiExplanation || \"\");\n\n  document.getElementById(\"btn-edit\").addEventListener(\"click\", function() {\n    toggleSource();\n  });\n\n  document.getElementById(\"btn-reload\").addEventListener(\"click\", function() {\n    appsmith.triggerEvent(\"onReloadClick\", {\n      geminiExplanation: getCurrentHTML()\n    });\n  });\n\n  document.getElementById(\"btn-save\").addEventListener(\"click\", function() {\n    currentHTML = getCurrentHTML();\n\n    appsmith.triggerEvent(\"onSaveClick\", {\n      geminiExplanation: currentHTML\n    });\n  });\n\n  document.getElementById(\"btn-delete\").addEventListener(\"click\", function() {\n    appsmith.triggerEvent(\"onDeleteClick\", {\n      geminiExplanation: getCurrentHTML()\n    });\n  });\n\n  appsmith.onModelChange(function(newModel) {\n    if (\n      newModel.geminiExplanation !== undefined &&\n      newModel.geminiExplanation !== currentHTML\n    ) {\n      renderHTML(newModel.geminiExplanation);\n    }\n  });\n}\n\nappsmith.onReady(function() {\n  initializeEditor();\n});\n\nconst expandButton = document.getElementById(\"btn-expand\");\nconst collapseButton = document.getElementById(\"btn-collapse\");\nconst editorContainer = document.getElementById(\"html-editor-container\");\n\nexpandButton.addEventListener(\"click\", function () {\n  editorContainer.classList.add(\"expanded\");\n  expandButton.style.display = \"none\";\n  collapseButton.style.display = \"inline-block\";\n});\n\ncollapseButton.addEventListener(\"click\", function () {\n  editorContainer.classList.remove(\"expanded\");\n  expandButton.style.display = \"inline-block\";\n  collapseButton.style.display = \"none\";\n});"
+  },
+  "version": 1,
+  "widgetId": "jqw2uzla8i",
+  "widgetName": "HTMLEditor"
+}
