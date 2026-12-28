@@ -1,12 +1,19 @@
 {
-  "gitSyncId": "6a784e96054143865d8dd557_67f5cdb8-3c16-4350-a538-a7da88bee478",
-  "id": "_Quiz execution_QuizConfiguration.initChat",
+  "gitSyncId": "6b2a9198714007242bae2a2c_6ebff6da-d8a3-48ee-bbe3-32f5a445d44d",
+  "id": "_Quiz execution_QuizConfiguration.selectCorrectAnswer",
   "pluginId": "js-plugin",
   "pluginType": "JS",
   "unpublishedAction": {
     "actionConfiguration": {
       "encodeParamsToggle": true,
-      "jsArguments": [],
+      "jsArguments": [
+        {
+          "name": "selectedPosition"
+        },
+        {
+          "name": "isChecked"
+        }
+      ],
       "paginationType": "NONE",
       "timeoutInMillisecond": 10000
     },
@@ -22,8 +29,8 @@
         "key": "body"
       }
     ],
-    "fullyQualifiedName": "QuizConfiguration.initChat",
-    "name": "initChat",
+    "fullyQualifiedName": "QuizConfiguration.selectCorrectAnswer",
+    "name": "selectCorrectAnswer",
     "pageId": "_Quiz execution",
     "runBehaviour": "MANUAL",
     "userSetOnLoad": false

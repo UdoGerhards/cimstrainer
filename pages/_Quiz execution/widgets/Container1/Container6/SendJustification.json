@@ -1,0 +1,54 @@
+{
+  "animateLoading": true,
+  "borderRadius": "{{appsmith.theme.borderRadius.appBorderRadius}}",
+  "bottomRow": 68,
+  "bottomRowBeforeCollapse": 68,
+  "boxShadow": "none",
+  "buttonColor": "{{appsmith.theme.colors.primaryColor}}",
+  "buttonVariant": "TERTIARY",
+  "dynamicBindingPathList": [
+    {
+      "key": "buttonColor"
+    },
+    {
+      "key": "borderRadius"
+    }
+  ],
+  "dynamicPropertyPathList": [
+    {
+      "key": "onClick"
+    }
+  ],
+  "dynamicTriggerPathList": [
+    {
+      "key": "onClick"
+    }
+  ],
+  "iconName": "chat",
+  "isDisabled": false,
+  "isLoading": false,
+  "isVisible": true,
+  "key": "xevs9ydj65",
+  "leftColumn": 59,
+  "minWidth": 50,
+  "mobileBottomRow": 76,
+  "mobileLeftColumn": 58,
+  "mobileRightColumn": 62,
+  "mobileTopRow": 72,
+  "needsErrorInfo": false,
+  "onClick": "{{QuizConfiguration.sendJustification();}}",
+  "originalBottomRow": 68,
+  "originalTopRow": 64,
+  "parentColumnSpace": 15.41064453125,
+  "parentId": "q4nnsthojd",
+  "parentRowSpace": 10,
+  "renderMode": "CANVAS",
+  "responsiveBehavior": "hug",
+  "rightColumn": 63,
+  "topRow": 64,
+  "topRowBeforeCollapse": 64,
+  "type": "ICON_BUTTON_WIDGET",
+  "version": 1,
+  "widgetId": "fqgnb2g8o7",
+  "widgetName": "SendJustification"
+}
