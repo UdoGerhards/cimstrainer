@@ -644,182 +644,220 @@ const weights = this.getCategorySet();
 
 		return testQuestions;
 	},
-/*
-	getRegurlarTestContent: async () => {
-		console.log("================> getRegularTestContent");
 
-		const countQuestions = this.getCountQuestions();
-		const selectedDomainsWithValue = this.getSelectedDomains();
-		const onlyCountWrong = QuestionsWithError.isSwitchedOn;
-		const errorReverseOrder = ReverseOrder.isSwitchedOn;
-		const questionSets = this.getQuestionSet();
-		
-        const weights = this.getCategorySet();
 
-		const totalPercentageValue = Number(this.getTotalValue());
+getQuestions: async () => {
 
-		if (
-			totalPercentageValue > 100 ||
-			totalPercentageValue < 100 ||
-			!selectedDomainsWithValue.length
-		) {
-			return false;
-		}
+    console.log("======> getQuestions");
 
-		// 1. Anzahl der Fragen anhand des Prozentanteils berechnen
-		const domainConfig = selectedDomainsWithValue.map((domain) => {
-			const percentage = Number(domain.value);
-			const domainCount = Math.floor((countQuestions * percentage) / 100);
+    const countQuestions = this.getCountQuestions();
+    const selectedDomainsWithValue = this.getSelectedDomains();
+    const onlyCountWrong = QuestionsWithError.isSwitchedOn;
+    const errorReverseOrder = ReverseOrder.isSwitchedOn;
+    const questionSets = this.getQuestionSet();
+    const weights = this.getCategorySet();
+    const totalPercentageValue = Number(this.getTotalValue());
+    const collection = this.getCollection();
 
-			return {
-				domain: [domain.label],
-				percentage: percentage,
-				count: domainCount,
-			};
-		});
+    console.log("Count Questions:", countQuestions);
+    console.log("Selected Domains:", selectedDomainsWithValue);
+    console.log("Only Wrong:", onlyCountWrong);
+    console.log("Error Reverse Order:", errorReverseOrder);
+    console.log("Question Sets:", questionSets);
+    console.log("Weights:", weights);
+    console.log("Total Percentage Value:", totalPercentageValue);
+    console.log("Collection:", collection);
 
-		let testQuestions = [];
-		let excludeIds = [];
-		let exhaustedDomains = []; // <-- NEU: Merkt sich erschöpfte Domains
 
-		// 2. Ursprüngliche Fragen pro Domain laden
-		for (const config of domainConfig) {
-			if (config.count <= 0) continue;
+    // =====================================================
+    // 1. Verteilung der Fragen auf die Domains
+    //    Largest Remainder Method
+    // =====================================================
 
-			const domainQuestions = await this.loadDomainQuestions(
-				{
-					domain: config.domain,
-					count: config.count,
-					onlyWrong: onlyCountWrong,
-					origins: questionSets,
-					errorGroup: null,
-					errorReverseOrder: errorReverseOrder,
-					weights: weights
-				},
-				excludeIds
-			);
+    const allocateByLargestRemainder = (total, domains) => {
 
-			const acceptedQuestions = domainQuestions.slice(0, config.count);
-			testQuestions.push(...acceptedQuestions);
+        const totalWeight = domains.reduce(
+            (sum, domain) => sum + Number(domain.value),
+            0
+        );
 
-			if (acceptedQuestions.length < config.count) {
-				exhaustedDomains.push(config.domain[0]); // Als erschöpft markieren
-			}
+        if (total <= 0 || totalWeight <= 0 || domains.length === 0) {
+            return domains.map(domain => ({
+                domain: domain.label,
+                percentage: Number(domain.value),
+                count: 0
+            }));
+        }
 
-			excludeIds = testQuestions.map((question) => question._id.toString());
-		}
+        const allocations = domains.map((domain, index) => {
 
-		console.log("Questions after first pass:", testQuestions.length);
+            const exactCount =
+                (total * Number(domain.value)) / totalWeight;
 
-		// 3. Fehlende Fragen proportional auffüllen (mit ausgeschöpften Domains)
-		let remainingFillUp = countQuestions - testQuestions.length;
+            const count = Math.floor(exactCount);
 
-		while (remainingFillUp > 0) {
-			// Nur verfügbare Domains berücksichtigen
-			const availableDomainConfigs = domainConfig.filter(
-				(config) => !exhaustedDomains.includes(config.domain[0])
-			);
+            return {
+                domain: domain.label,
+                percentage: Number(domain.value),
+                count,
+                remainder: exactCount - count,
+                index
+            };
+        });
 
-			if (availableDomainConfigs.length === 0) {
-				console.log("Keine weiteren Domains mit verfügbaren Fragen.");
-				break;
-			}
+        let remaining =
+            total -
+            allocations.reduce(
+                (sum, domain) => sum + domain.count,
+                0
+            );
 
-			const totalPercentage = availableDomainConfigs.reduce(
-				(sum, config) => sum + config.percentage,
-				0
-			);
+        const sortedAllocations = [...allocations].sort(
+            (a, b) =>
+                b.remainder - a.remainder ||
+                a.index - b.index
+        );
 
-			if (totalPercentage <= 0) break;
+        for (let i = 0; i < remaining; i++) {
+            sortedAllocations[i].count++;
+        }
 
-			const allocations = availableDomainConfigs.map((config) => {
-				const exactCount = (remainingFillUp * config.percentage) / totalPercentage;
+        return allocations.map(({ remainder, index, ...domain }) => domain);
+    };
 
-				return {
-					config: config,
-					count: Math.floor(exactCount),
-					remainder: exactCount - Math.floor(exactCount),
-				};
-			});
 
-			let allocatedCount = allocations.reduce((sum, allocation) => sum + allocation.count, 0);
-			const sortedAllocations = [...allocations].sort((a, b) => b.remainder - a.remainder);
+    const domainAmounts = allocateByLargestRemainder(
+        countQuestions,
+        selectedDomainsWithValue
+    );
 
-			for (let i = 0; allocatedCount < remainingFillUp && i < sortedAllocations.length; i++) {
-				sortedAllocations[i % sortedAllocations.length].count++;
-				allocatedCount++;
-			}
+    console.log("Domain Amounts:", domainAmounts);
 
-			let questionsAdded = 0;
+    const allocatedTotal = domainAmounts.reduce(
+        (sum, domain) => sum + domain.count,
+        0
+    );
 
-			for (const allocation of allocations) {
-				if (allocation.count <= 0) continue;
+    console.log("Allocated Total:", allocatedTotal);
 
-				const domainQuestions = await this.loadDomainQuestions(
-					{
-						domain: allocation.config.domain,
-						count: allocation.count,
-						onlyWrong: onlyCountWrong,
-						origins: questionSets,
-						errorGroup: null,
-						errorReverseOrder: errorReverseOrder,
-						weight: weights
-					},
-					excludeIds
-				);
 
-				const acceptedQuestions = domainQuestions.slice(0, allocation.count);
+    // =====================================================
+    // 2. Alle verfügbaren IDs pro Domain laden
+    // =====================================================
 
-				if (acceptedQuestions.length > 0) {
-					testQuestions.push(...acceptedQuestions);
-					questionsAdded += acceptedQuestions.length;
-					excludeIds = testQuestions.map((question) => question._id.toString());
-				}
+    const allDomainIds = {};
 
-				// Wenn weniger geliefert als angefordert -> Domain ist leer
-				if (acceptedQuestions.length < allocation.count) {
-					exhaustedDomains.push(allocation.config.domain[0]);
-				}
-			}
+    for (const domainObject of domainAmounts) {
 
-			if (questionsAdded === 0) {
-				console.log("Keine neuen Fragen mehr ladbar. Abbruch des Fill-up.");
-				break;
-			}
+        console.log("Query Parameters:", {
+            collection: collection,
+            domain: [domainObject.domain],
+            onlyWrong: onlyCountWrong,
+            origins: questionSets,
+            errorGroup: null,
+            errorReverseOrder: errorReverseOrder,
+            weight: weights
+        });
 
-			remainingFillUp = countQuestions - testQuestions.length;
-		}
+        console.log("Parameter Types:", {
+            domain: Array.isArray([domainObject.domain]),
+            origins: Array.isArray(questionSets),
+            weight: Array.isArray(weights)
+        });
 
-		// 4. Eindeutigkeits-Absicherung per Map (verhindert doppelte _id im Array garantiert)
-		const uniqueMap = new Map();
-		testQuestions.forEach((q) => uniqueMap.set(String(q._id), q));
-		testQuestions = Array.from(uniqueMap.values());
+        const res = await GetAllQuestionsPerDomain.run({
+            collection: collection,
+            domain: [domainObject.domain],
+            onlyWrong: onlyCountWrong,
+            origins: questionSets,
+            errorGroup: null,
+            errorReverseOrder: errorReverseOrder,
+            weight: weights
+        });
 
-		// 5. Bookmarks und Usage aktualisieren
-		testQuestions = await this.findBookmarks(testQuestions);
-		await this.updateSelectedUsage(testQuestions);
+        const ids = res?.[0]?.ids || [];
 
-		// 6. Fragen mischen (Fisher-Yates)
-		const shuffleQuestions = (array) => {
-			const arr = [...array];
-			for (let i = arr.length - 1; i > 0; i--) {
-				const j = Math.floor(Math.random() * (i + 1));
-				[arr[i], arr[j]] = [arr[j], arr[i]];
-			}
-			return arr;
-		};
+        allDomainIds[domainObject.domain] = ids;
 
-		testQuestions = shuffleQuestions(testQuestions);
+        console.log(
+            `Domain: ${domainObject.domain}, verfügbare IDs: ${ids.length}`
+        );
+    }
 
-		console.log("Final testQuestions length:", testQuestions.length);
-		return testQuestions;
-	},
 
-	*/
+    // =====================================================
+    // 3. Zufällige Auswahl ohne Zurücklegen
+    // =====================================================
+
+    const selectedIds = [];
+    const selectedIdsByDomain = {};
+
+    // Globaler Speicher bereits verwendeter IDs
+    const usedIds = new Set();
+
+    for (const domainObject of domainAmounts) {
+
+        const domain = domainObject.domain;
+        const requiredCount = domainObject.count;
+
+        // IDs der aktuellen Domain
+        const availableIds = allDomainIds[domain] || [];
+
+        // Bereits verwendete IDs ausschließen
+        const uniqueAvailableIds = availableIds.filter(id => {
+            return !usedIds.has(String(id));
+        });
+
+        // Fisher-Yates Shuffle
+        const shuffledIds = [...uniqueAvailableIds];
+
+        for (let i = shuffledIds.length - 1; i > 0; i--) {
+
+            const j = Math.floor(Math.random() * (i + 1));
+
+            [shuffledIds[i], shuffledIds[j]] =
+                [shuffledIds[j], shuffledIds[i]];
+        }
+
+        // Benötigte Anzahl zufällig auswählen
+        const selected = shuffledIds.slice(0, requiredCount);
+
+        // IDs global als verwendet markieren
+        selected.forEach(id => {
+            usedIds.add(String(id));
+            selectedIds.push(id);
+        });
+
+        selectedIdsByDomain[domain] = selected;
+
+        console.log({
+            domain: domain,
+            requested: requiredCount,
+            available: availableIds.length,
+            selected: selected.length
+        });
+    }
+
+
+    // =====================================================
+    // 4. Ergebnis und Kontrolle
+    // =====================================================
+
+    //console.log("Selected IDs by Domain:", selectedIdsByDomain);
+    //console.log("Selected IDs:", selectedIds);
+
+    //console.log("Requested Questions:", countQuestions);
+    //console.log("Selected Questions:", selectedIds.length);
+    //console.log("Unique Questions:", usedIds.size);
+
+    return selectedIds;
+},
 
 
 getRegurlarTestContent: async () => {
     console.log("================> getRegularTestContent");
+
+    await this.getQuestions();
 
     const countQuestions = this.getCountQuestions();
     const selectedDomainsWithValue = this.getSelectedDomains();
@@ -1107,13 +1145,28 @@ getRegurlarTestContent: async () => {
 		const onlyCountWrong = QuestionsWithError.isSwitchedOn;
 		let rawDomains = selectedDomainsWithalue.map((domain) => domain.label);
 		const exampleSet = this.getSet();
-		console.log(typeof TopCountWrong.isSwitchedOn);
+		//console.log(typeof TopCountWrong.isSwitchedOn);
+        const collection = this.getCollection();
 
-		let testQuestions =
-				Number(exampleSet) === 3 && TopCountWrong.isSwitchedOn
-		? await this.getErrorGroupedTestContent()
-		: await this.getRegurlarTestContent();
 
+        let testQuestions = [];
+        if (Number(exampleSet) === 3 && TopCountWrong.isSwitchedOn) {
+            testQuestions = await this.getErrorGroupedTestContent();
+        } else {
+            const pureIds = await this.getQuestions();
+
+            console.log("Pure ids length: ", pureIds.length);
+
+            testQuestions = await FindQuestionsByIdArray.run({
+                collection: collection, 
+                ids: pureIds,
+                limit: pureIds.length
+            });
+
+            console.log("======> ", testQuestions);
+        }
+
+        /*
 		const shuffleQuestions = (array) => {
 			const arr = [...array];
 			for (let i = arr.length - 1; i > 0; i--) {
@@ -1124,9 +1177,9 @@ getRegurlarTestContent: async () => {
 		};
 
 		testQuestions = shuffleQuestions(testQuestions);
-		console.log("Test questions: ", testQuestions);
-
+		//console.log("=====> Test questions: ", testQuestions);
 		const totalQuestions = testQuestions.length;
+
 		let allDomains = {};
 
 		testQuestions.forEach((question) => {
@@ -1134,35 +1187,23 @@ getRegurlarTestContent: async () => {
 			allDomains[domain] = (allDomains[domain] || 0) + 1;
 		});
 
-		Object.keys(allDomains).forEach((domain) => {
-			const count = allDomains[domain];
-			allDomains[domain] = {
-				count: count,
-				percentage: Number(((count / totalQuestions) * 100).toFixed(2)),
-			};
-		});
-
-		console.log("Enthaltene Domains:", allDomains);
 
 		const allErrorGroups = testQuestions.map((question) => question.countWrong);
 		const uniqueErrorGroups = [...new Set(allErrorGroups)];
 		console.log("Enthaltene Fehlergruppen: ", uniqueErrorGroups);
+        */
 
-		/*
-		const uniqueIds = new Set(testQuestions.map((q) => String(q._id)));
-		if (uniqueIds.size == testQuestions.length) {
-			await showAlert("Unique " + uniqueIds.size, "info");
-		} else {
-			await showAlert("Not unique " + uniqueIds.size, "info");
-		}
-			*/
-		Helper.testUnique();
+		//Helper.testUnique();
 
 		// Prepare test data
 		await storeValue("title", title, false);
-		await storeValue("nrquestions", parseInt(countQuestions), false);
+        console.log("title: ", title);
+		await storeValue("nrquestions", testQuestions.length, false);
+        console.log("nrquestions: ", testQuestions.length);
 		await storeValue("mins", parseInt(time), false);
+        console.log("mins: ", time);
 		await storeValue("domains", rawDomains, false);
+        console.log("domains: ", rawDomains);
 
 		await storeValue("currentQuestions", testQuestions, false);
 		await storeValue("currentIndex", 0, false);

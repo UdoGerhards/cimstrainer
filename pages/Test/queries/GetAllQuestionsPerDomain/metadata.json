@@ -1,0 +1,111 @@
+{
+  "gitSyncId": "6b2a9198714007242bae2a2c_f99d5278-0f4f-4da1-91f9-f8efb673872f",
+  "id": "Test_GetAllQuestionsPerDomain",
+  "pluginId": "mongo-plugin",
+  "pluginType": "DB",
+  "unpublishedAction": {
+    "actionConfiguration": {
+      "encodeParamsToggle": true,
+      "formData": {
+        "aggregate": {
+          "arrayPipelines": {
+            "data": ""
+          },
+          "limit": {
+            "data": "10"
+          }
+        },
+        "body": {
+          "data": "\n{\n  \"aggregate\": {{ this.params.collection }},\n  \"pipeline\": {{\n    (() => {\n      const targetDomains = this.params.domain || [];\n      const onlyWrong = this.params.onlyWrong === true || this.params.onlyWrong === \"true\";\n      const excludeIds = this.params.excludeIds || [];\n      const targetOrigins = this.params.origins || [];\n      const errorGroup = this.params.errorGroup || [];\n      const weights = this.params.weight || [];\n\n      let matchConditions = {};\n\n      // Blockierte Fragen ausschließen\n      matchConditions[\"block\"] = { \"$ne\": true };\n\n      if (targetDomains.length > 0) {\n        matchConditions[\"domain\"] = { \"$in\": targetDomains };\n      }\n\n      if (errorGroup !== undefined && errorGroup !== null && errorGroup !== \"\") {\n        matchConditions[\"countWrong\"] = Number(errorGroup);\n      } else if (onlyWrong) {\n        matchConditions[\"countWrong\"] = {\n          \"$exists\": true,\n          \"$gt\": 0\n        };\n      }\n\n      if (Array.isArray(targetOrigins) && targetOrigins.length > 0) {\n        matchConditions[\"origin\"] = { \"$in\": targetOrigins };\n      }\n\n      if (Array.isArray(excludeIds) && excludeIds.length > 0) {\n        const validIds = excludeIds\n          .filter(id => id && /^[0-9a-fA-F]{24}$/.test(String(id)))\n          .map(id => String(id));\n\n        if (validIds.length > 0) {\n          matchConditions[\"_id\"] = { \"$nin\": validIds };\n        }\n      }\n\n      if (Array.isArray(weights) && weights.length > 0) {\n        matchConditions[\"weight\"] = { \"$in\": weights };\n      }\n\n      const pipeline = [];\n\n      // Filterbedingungen\n      if (Object.keys(matchConditions).length > 0) {\n        pipeline.push({\n          \"$match\": matchConditions\n        });\n      }\n\n      // Nur Dokumente mit vorhandenem questionHash berücksichtigen\n      pipeline.push({\n        \"$match\": {\n          \"questionHash\": {\n            \"$exists\": true,\n            \"$nin\": [null, \"\"]\n          }\n        }\n      });\n\n      // Nach lastTestUsage sortieren\n      pipeline.push({\n        \"$sort\": {\n          \"lastTestUsage\": 1,\n          \"_id\": 1\n        }\n      });\n\n      // Duplikate anhand questionHash entfernen\n      pipeline.push({\n        \"$group\": {\n          \"_id\": \"$questionHash\",\n          \"question\": {\n            \"$first\": \"$$ROOT\"\n          }\n        }\n      });\n\n      // Ursprüngliches Dokument wiederherstellen\n      pipeline.push({\n        \"$replaceRoot\": {\n          \"newRoot\": \"$question\"\n        }\n      });\n\n      // Erneut sortieren\n      pipeline.push({\n        \"$sort\": {\n          \"lastTestUsage\": 1,\n          \"_id\": 1\n        }\n      });\n\n      // Alle IDs sammeln\n      pipeline.push({\n        \"$group\": {\n          \"_id\": null,\n          \"ids\": {\n            \"$push\": \"$_id\"\n          }\n        }\n      });\n\n      // Nur das ID-Array zurückgeben\n      pipeline.push({\n        \"$project\": {\n          \"_id\": 0,\n          \"ids\": 1\n        }\n      });\n\n      return pipeline;\n    })()\n  }},\n  \"cursor\": {\n    \"batchSize\": 1000\n  }\n}"
+        },
+        "collection": {
+          "data": ""
+        },
+        "command": {
+          "data": "RAW"
+        },
+        "count": {
+          "query": {
+            "data": ""
+          }
+        },
+        "delete": {
+          "limit": {
+            "data": "SINGLE"
+          },
+          "query": {
+            "data": ""
+          }
+        },
+        "distinct": {
+          "key": {
+            "data": ""
+          },
+          "query": {
+            "data": ""
+          }
+        },
+        "find": {
+          "limit": {
+            "data": ""
+          },
+          "projection": {
+            "data": ""
+          },
+          "query": {
+            "data": ""
+          },
+          "skip": {
+            "data": ""
+          },
+          "sort": {
+            "data": ""
+          }
+        },
+        "insert": {
+          "documents": {
+            "data": ""
+          }
+        },
+        "misc": {
+          "formToNativeQuery": {
+            "data": "{\n  \"aggregate\": \"\",\n  \"pipeline\": [],\n  \"cursor\": {}\n}\n",
+            "status": "SUCCESS"
+          }
+        },
+        "smartSubstitution": {
+          "data": true
+        },
+        "updateMany": {
+          "limit": {
+            "data": "SINGLE"
+          },
+          "query": {
+            "data": ""
+          },
+          "update": {
+            "data": ""
+          }
+        }
+      },
+      "paginationType": "NONE",
+      "timeoutInMillisecond": 60000
+    },
+    "confirmBeforeExecute": false,
+    "datasource": {
+      "id": "CISM",
+      "isAutoGenerated": false,
+      "name": "CISM",
+      "pluginId": "mongo-plugin"
+    },
+    "dynamicBindingPathList": [
+      {
+        "key": "formData.body.data"
+      }
+    ],
+    "name": "GetAllQuestionsPerDomain",
+    "pageId": "Test",
+    "runBehaviour": "MANUAL",
+    "userSetOnLoad": false
+  }
+}
